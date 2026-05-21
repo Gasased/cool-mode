@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "cool-mode",
+  "version": "${version}",
+  "name": "cool-mode",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "icon": "assets/cool-mode/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "com.drew.coolMode.client.CoolModeDataGenerator"
+    ],
+    "client": [
+      "com.drew.coolMode.client.CoolModeClient"
+    ],
+    "main": [
+      "com.drew.coolMode.CoolMode"
+    ]
+  },
+  "mixins": [
+    "cool-mode.mixins.json",
+    {
+      "config": "cool-mode.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
