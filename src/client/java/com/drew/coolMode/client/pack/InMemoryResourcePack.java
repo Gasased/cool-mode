@@ -15,12 +15,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class InMemoryResourcePack implements ResourcePack {
 
@@ -29,7 +29,9 @@ public class InMemoryResourcePack implements ResourcePack {
 
     private final Map<String, byte[]> data;
     private final Set<String> namespaces = new HashSet<>();
-    private final AtomicInteger findCallCount = new AtomicInteger(0);
+    private final AtomicBoolean loggedBlockOpen = new AtomicBoolean(false);
+    private final AtomicBoolean loggedAtlasBlock = new AtomicBoolean(false);
+    private final AtomicBoolean loggedBlockFind = new AtomicBoolean(false);
 
     public InMemoryResourcePack(Map<String, byte[]> data) {
         this.data = data;
@@ -48,21 +50,23 @@ public class InMemoryResourcePack implements ResourcePack {
         return bytes != null ? () -> new ByteArrayInputStream(bytes) : null;
     }
 
-    private final AtomicInteger openBlockCount = new AtomicInteger(0);
-
     @Override
     public @Nullable InputSupplier<InputStream> open(ResourceType type, Identifier id) {
+        if (id.getPath().startsWith("atlases/")) {
+            if (loggedAtlasBlock.compareAndSet(false, true))
+                LOGGER.info("[cool-mode] open() BLOCKED atlas config: {}", id);
+            return null;
+        }
         String path = type.getDirectory() + "/" + id.getNamespace() + "/" + id.getPath();
         byte[] bytes = data.get(path);
-        if (bytes != null && id.getPath().startsWith("textures/block/")) {
-            int n = openBlockCount.incrementAndGet();
-            if (n <= 3) LOGGER.info("[cool-mode] open() block texture #{}: {}", n, id);
-        }
+        if (bytes != null && id.getPath().startsWith("textures/block/") && loggedBlockOpen.compareAndSet(false, true))
+            LOGGER.info("[cool-mode] open() HIT first block texture: {}", id);
         return bytes != null ? () -> new ByteArrayInputStream(bytes) : null;
     }
 
     @Override
     public void findResources(ResourceType type, String namespace, String prefix, ResultConsumer consumer) {
+        if (prefix.equals("atlases") || prefix.startsWith("atlases/")) return;
         String dirPrefix = type.getDirectory() + "/" + namespace + "/";
         String fullPrefix = dirPrefix + prefix + "/";
         int count = 0;
@@ -78,12 +82,8 @@ public class InMemoryResourcePack implements ResourcePack {
                 }
             }
         }
-        int callNum = findCallCount.incrementAndGet();
-        // Log first 20 calls and any block-related calls
-        if (callNum <= 20 || prefix.contains("block") || prefix.contains("texture")) {
-            LOGGER.info("[cool-mode] findResources call#{} type={} ns={} prefix={} → {} results (fullPrefix={})",
-                callNum, type.getDirectory(), namespace, prefix, count, fullPrefix);
-        }
+        if (prefix.equals("textures/block") && loggedBlockFind.compareAndSet(false, true))
+            LOGGER.info("[cool-mode] findResources textures/block → {} results for ns={}", count, namespace);
     }
 
     @Override

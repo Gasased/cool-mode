@@ -121,29 +121,17 @@ public class CoolModeClient implements ClientModInitializer {
 
     private void enableMsPack(MinecraftClient client) {
         if (msPackProfile == null || msPackEnabled) return;
-        ResourcePackManager manager = client.getResourcePackManager();
-        List<String> enabled = new ArrayList<>(manager.getEnabledIds());
-        if (!enabled.contains(PACK_NAME)) {
-            enabled.add(PACK_NAME);
-            manager.setEnabledProfiles(enabled);
-        }
         msPackEnabled = true;
         suppressOverlay = true;
-        client.reloadResources().thenRunAsync(() -> {
-            if (client.world != null) client.worldRenderer.reload();
-        }, client::execute);
+        LOGGER.info("[cool-mode] enableMsPack: triggering reloadResources()");
+        client.reloadResources();
     }
 
     private void disableMsPack(MinecraftClient client) {
         if (msPackProfile == null || !msPackEnabled) return;
-        ResourcePackManager manager = client.getResourcePackManager();
-        List<String> enabled = new ArrayList<>(manager.getEnabledIds());
-        enabled.remove(PACK_NAME);
-        manager.setEnabledProfiles(enabled);
         msPackEnabled = false;
         suppressOverlay = true;
-        client.reloadResources().thenRunAsync(() -> {
-            if (client.world != null) client.worldRenderer.reload();
-        }, client::execute);
+        LOGGER.info("[cool-mode] disableMsPack: triggering reloadResources()");
+        client.reloadResources();
     }
 }
