@@ -4,6 +4,8 @@
   "package": "com.drew.coolMode.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "ResourcePackManagerMixin",
+    "SplashOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1
