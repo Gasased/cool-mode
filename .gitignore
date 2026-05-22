@@ -19,3 +19,9 @@ hs_err_pid*
 
 # Common working directory
 run
+
+# Mod-specific exclusions
+.claude/
+.mcp.json
+log/
+resourcepacks/
