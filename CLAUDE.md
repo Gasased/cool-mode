@@ -13,6 +13,10 @@ Fabric mod for Minecraft 1.21.4. Mod ID: `cool-mode`. Group: `com.drew`. Uses Fa
 - Java: 21
 - Gradle: 9.5.0
 
+## Development Environment
+
+The user runs and tests the mod in IntelliJ IDEA. You do not need to run, build, or test the mod yourself — leave that to the user.
+
 ## Commands
 
 ```powershell
